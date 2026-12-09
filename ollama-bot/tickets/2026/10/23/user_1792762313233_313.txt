@@ -1,0 +1,10 @@
+[21:31:59] BOT: To pay for parking, user may navigate to the app's homepage and press on the P button on the middle of their screen. 
+
+Do ensure you are selecting the correct plate number and there is enough credit by checking the credit amount at the top of the app homepage to start payment!
+[21:32:13] USER: agent
+[21:32:13] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:32:16] USER: /connect_agent
+[21:32:16] BOT: You are now connected to a live agent. Please state your inquiry.
+[21:32:22] FIKRI: hello
+[21:32:32] USER: fuck off
+[21:32:43] AGENT: The agent has ended the chat session.

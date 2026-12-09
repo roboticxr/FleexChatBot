@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleex Agent Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
+        header { background: #fff; padding: 15px 20px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+        h2 { margin: 0; color: #333; }
+        
+        #main-container { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Sidebar */
+        #sidebar { width: 280px; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; font-weight: bold; color: #555; }
+        #user-list { flex: 1; overflow-y: auto; }
+        .user-item { padding: 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; }
+        .user-item:hover { background-color: #f5f5f5; }
+        .user-item.active { background-color: #e3f2fd; border-left: 4px solid #2196f3; }
+        .user-id { font-weight: bold; font-size: 0.9em; color: #333; margin-bottom: 4px; }
+        .user-status { font-size: 0.75em; color: #888; display: flex; align-items: center; gap: 5px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; }
+        .status-dot.online { background: #4caf50; }
+        
+        /* Chat Area */
+        #chat-area { flex: 1; display: flex; flex-direction: column; background: #e5ddd5; }
+        #empty-state { flex: 1; display: flex; align-items: center; justify-content: center; color: #888; font-size: 1.2em; }
+        
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        
+        .msg { padding: 8px 12px; border-radius: 8px; max-width: 70%; position: relative; font-size: 0.95em; line-height: 1.4; display: flex; flex-direction: column; }
+        .user { align-self: flex-start; background-color: #fff; border-top-left-radius: 0; }
+        .bot { align-self: flex-start; background-color: #f0f0f0; border-left: 3px solid #999; }
+        .agent { align-self: flex-end; background-color: #dcf8c6; border-top-right-radius: 0; }
+        .system { align-self: center; background-color: rgba(0,0,0,0.05); color: #666; font-size: 0.8em; border-radius: 20px; padding: 4px 12px; margin: 10px 0; }
+
+        /* Message Header styling for Name visibility */
+        .msg-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .sender-name { font-weight: bold; font-size: 0.8em; color: #444; margin-right: 10px; }
+        .msg-time { font-size: 0.7em; color: #888; }
+        
+        #input-area { padding: 15px; background: #f0f0f0; border-top: 1px solid #ddd; display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 20px; outline: none; }
+        button { padding: 10px 20px; background-color: #2196f3; color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #1976d2; }
+        button.end-btn { background-color: #f44336; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* --- Agent Identity Colors --- */
+        .assigned-Nina { background-color: #ffe6eb !important; border-left: 4px solid #ff69b4 !important; }
+        .assigned-Owen { background-color: #ffebee !important; border-left: 4px solid #f4f136 !important; }
+        .assigned-Aiman { background-color: #e0f7fa !important; border-left: 4px solid #00bcd4 !important; }
+        .assigned-Amirah { background-color: #f1f8e9 !important; border-left: 4px solid #8bc34a !important; }
+        .assigned-Fikri { background-color: #fffde7 !important; border-left: 4px solid #fbc02d !important; }
+        .assigned-Raziq { background-color: #f3e5f5 !important; border-left: 4px solid #ab47bc !important; }
+
+        /* Identity Modal */
+        #identity-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .modal-card { background: white; padding: 25px; border-radius: 12px; width: 320px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-align: center; }
+        .modal-card h3 { margin-top: 0; color: #444; }
+        .agent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .agent-btn { padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: #333; transition: transform 0.1s; }
+        .agent-btn:hover { transform: scale(1.05); }
+        
+        /* Button specific colors */
+        .btn-Nina { background-color: #ffc0cb; }
+        .btn-Owen { background-color: #ee8700; }
+        .btn-Aiman { background-color: #b2ebf2; }
+        .btn-Amirah { background-color: #dcedc8; }
+        .btn-Fikri { background-color: #fff9c4; }
+        .btn-Raziq { background-color: #e1bee7; }
+
+    </style>
+</head>
+<body>
+    <!-- Identity Selection Modal -->
+    <div id="identity-modal">
+        <div class="modal-card">
+            <h3>Who is replying?</h3>
+            <div class="agent-grid">
+                <button class="agent-btn btn-Amirah" onclick="setIdentity('Amirah')">Amirah</button>
+                <button class="agent-btn btn-Nina" onclick="setIdentity('Nina')">Nina</button>
+                <button class="agent-btn btn-Aiman" onclick="setIdentity('Aiman')">Aiman</button>
+                <button class="agent-btn btn-Raziq" onclick="setIdentity('Raziq')">Raziq</button>
+                <button class="agent-btn btn-Owen" onclick="setIdentity('Owen')">Owen</button>
+                <button class="agent-btn btn-Fikri" onclick="setIdentity('Fikri')">Fikri</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <h2 id="header-title">Fleex Agent Dashboard</h2>
+        <div style="font-size: 0.9em; color: #666;">Status: <span style="color:green">● Online</span></div>
+    </header>
+    
+    <div id="main-container">
+        <div id="sidebar">
+            <div class="sidebar-header">Active Users</div>
+            <div id="user-list">
+                <!-- Users will be loaded here -->
+            </div>
+        </div>
+        
+        <div id="chat-area">
+            <div id="empty-state">Select a user to start chatting</div>
+            <div id="chat-box" style="display: none;"></div>
+            <div id="input-area" style="display: none;">
+                <input type="text" id="agent-input" placeholder="Type a reply..." onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()">Send</button>
+                <button class="end-btn" onclick="endChat()">End Chat</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedUserId = null;
+        let lastMsgCount = 0;
+        let currentAgentName = "Agent";
+
+        function setIdentity(name) {
+            currentAgentName = name;
+            document.getElementById('header-title').innerText = `Fleex Agent Dashboard (${name})`;
+            document.getElementById('identity-modal').style.display = 'none';
+        }
+
+        // --- 1. Fetch Users ---
+        async function fetchUsers() {
+            try {
+                const res = await fetch('/agent/users');
+                const users = await res.json();
+                renderUserList(users);
+            } catch (e) { console.error("Error fetching users", e); }
+        }
+
+        function renderUserList(users) {
+            const list = document.getElementById('user-list');
+            const currentSelection = selectedUserId;
+            
+            list.innerHTML = users.map(u => {
+                // Handle multiple agents with sequence numbers if > 1 agent
+                let agents = [];
+                if (Array.isArray(u.assigned_agents)) {
+                    agents = u.assigned_agents;
+                } else if (u.assigned_agent) {
+                    agents = u.assigned_agent.split(',').map(s => s.trim()).filter(s => s);
+                }
+
+                let statusText = u.agent_mode ? 'Waiting for Agent' : 'Bot Chat';
+                let agentClassSuffix = '';
+
+                if (agents.length > 0) {
+                    const showNum = agents.length > 1;
+                    statusText = 'Handled by ' + agents.map((a, i) => showNum ? `${a} (${i + 1})` : a).join(', ');
+                    agentClassSuffix = agents[agents.length - 1]; // Use last agent for color
+                }
+
+                const colorClass = agentClassSuffix ? `assigned-${agentClassSuffix}` : '';
+                const activeClass = u.user_id === currentSelection ? 'active' : '';
+                
+                return `
+                <div class="user-item ${colorClass} ${activeClass}" onclick="selectUser('${u.user_id}')">
+                    <div class="user-id">${u.user_id}</div>
+                    <div class="user-status">
+                        <span class="status-dot ${u.agent_mode ? 'online' : ''}"></span>
+                        ${statusText}
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // --- 2. Select User ---
+        function selectUser(userId) {
+            selectedUserId = userId;
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('chat-box').style.display = 'flex';
+            document.getElementById('input-area').style.display = 'flex';
+            
+            // Highlight in sidebar
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active'));
+            
+            fetchHistory();
+        }
+
+        // --- 3. Fetch History ---
+        async function fetchHistory() {
+            if (!selectedUserId) return;
+            try {
+                const res = await fetch(`/agent/history?user_id=${selectedUserId}`);
+                const msgs = await res.json();
+                
+                // Only scroll if new messages arrived
+                const shouldScroll = msgs.length > lastMsgCount;
+                lastMsgCount = msgs.length;
+                
+                renderMessages(msgs);
+                
+                if (shouldScroll) {
+                    const chatBox = document.getElementById('chat-box');
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (e) { console.error("Error fetching history", e); }
+        }
+
+        function renderMessages(msgs) {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = msgs.map(m => {
+                const name = (m.agent_name || m.role).toUpperCase();
+                return `
+                <div class="msg ${m.role}">
+                    ${m.role !== 'system' ? `
+                        <div class="msg-header">
+                            <span class="sender-name">${name}</span>
+                            <span class="msg-time">${m.time}</span>
+                        </div>
+                    ` : ''}
+                    <div>${m.content}</div>
+                </div>
+            `}).join('');
+        }
+
+        // --- 4. Send Message ---
+        async function sendMessage() {
+            if (!selectedUserId) return;
+            const input = document.getElementById('agent-input');
+            const text = input.value.trim();
+            if(!text) return;
+            
+            try {
+                await fetch('/agent/send', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: text,
+                        user_id: selectedUserId,
+                        agent_name: currentAgentName
+                    })
+                });
+                input.value = '';
+                fetchHistory();
+            } catch (e) { console.error("Send failed", e); }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function endChat() {
+            if (!selectedUserId) return;
+            if(confirm("End session for " + selectedUserId + "?")) {
+                const input = document.getElementById('agent-input');
+                input.value = "/end";
+                sendMessage();
+            }
+        }
+
+        // Poll every 2 seconds
+        setInterval(() => {
+            fetchUsers();
+            if (selectedUserId) fetchHistory();
+        }, 2000);
+        
+        // Initial load
+        fetchUsers();
+    </script>
+</body>
+</html>

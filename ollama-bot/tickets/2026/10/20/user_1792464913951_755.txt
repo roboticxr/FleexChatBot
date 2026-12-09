@@ -1,0 +1,15 @@
+[10:55:26] USER: how do i reset password
+[10:55:26] BOT: User may reset their password in the login page by pressing on the Reset Password button below the login page and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset their password, user may call our technical line at 1-700-819-612
+[10:55:33] USER: and then?
+[10:55:50] BOT: Password reset isn't covered in Flexi Parking's documented workflows. For account-related issues, please contact our support team via the login page’s "Help" section or call 1-700-819-612. Let me know if you need help with parking or charging! ⚙️
+[12:25:38] USER: agent
+[12:25:38] BOT: I can connect you to a live agent. Would you like to proceed?
+[12:25:42] USER: /connect_agent
+[12:25:42] BOT: You are now connected to a live agent. Please state your inquiry.
+[12:25:55] FIKRI: Hi how may i help you
+[12:26:05] USER: Hi, im having problems with my password
+[12:26:12] FIKRI: testing net speed
+[12:27:54] AGENT: The agent has ended the chat session.
+[12:28:20] FIKRI: yo
+[12:28:28] FIKRI: u suck
+[12:28:40] AGENT: The agent has ended the chat session.

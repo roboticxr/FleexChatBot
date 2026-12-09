@@ -1,0 +1,259 @@
+from flask import Flask, request, jsonify, render_template
+from flask_cors import CORS
+from datetime import datetime
+import os, requests, random, json
+
+app = Flask(__name__)
+CORS(app)
+
+# --- System prompt
+with open("system.txt", "r", encoding="utf-8") as f:
+    system_prompt = f.read()
+
+# --- Knowledge base
+knowledge_base = []
+kb_folder = "knowledge"
+
+for filename in os.listdir(kb_folder):
+    file_path = os.path.join(kb_folder, filename)
+    
+    # Existing .txt logic
+    if filename.endswith(".txt"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if "||" in line:
+                    q, a = line.strip().split("||")
+                    knowledge_base.append({"question": q.strip(), "answer": a.strip()})
+    
+    # NEW: .json logic
+    elif filename.endswith(".json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            # Assuming JSON is a list of {"question": "...", "answer": "..."}
+            if isinstance(data, list):
+                knowledge_base.extend(data)
+
+# --- Synonyms for KB
+synonyms = {"pay":["payment","paid","paying"], "parking":["park","lot","bay"], "topup":["credit","balance","reload"]}
+
+def expand_words(words):
+    expanded = set(words)
+    for w in words:
+        if w in synonyms:
+            expanded.update(synonyms[w])
+    return expanded
+
+def find_answer(user_input, fuzzy_threshold=0.7):
+    # Normalize input
+    user_input_clean = user_input.lower().replace("_", " ").strip()
+    
+    # --- Step 1: Exact match
+    for entry in knowledge_base:
+        if entry["question"].lower().strip() == user_input_clean:
+            return entry["answer"]
+    
+    # --- Step 2: Partial / word overlap (fuzzy match)
+    user_words = expand_words(set(user_input_clean.split()))
+    best_score = 0
+    best_match = None
+    
+    for entry in knowledge_base:
+        q_words = expand_words(set(entry["question"].lower().split()))
+        score = len(user_words & q_words)
+        if score > best_score:
+            best_score = score
+            best_match = entry["answer"]
+    
+    # --- Step 3: Check threshold
+    if best_match and len(user_words) > 0:
+        overlap_ratio = best_score / len(user_words)
+        if overlap_ratio >= fuzzy_threshold:
+            return best_match
+    
+    # --- No match
+    return None
+
+# --- Memory
+history = []
+user_history = []
+
+# --- Frustration detection
+frustration_keywords = ["still not working", "frustrated", "angry", "upset", "problem again", "stuck"]
+
+def detect_frustration(user_input):
+    repetition_count = user_history.count(user_input.lower())
+    return repetition_count > 1 or any(k in user_input.lower() for k in frustration_keywords)
+
+def empathy_injection():
+    return random.choice([
+        "I understand this can be frustrating. Let's solve it together.",
+        "I'm sorry this is causing trouble. I'll do my best to help.",
+        "Thanks for your patience. Let's fix this step by step."
+    ])
+
+# --- Call Ollama
+def call_ollama(user, history, system_prompt, kb_snippet=None):
+    messages = [{"role":"system","content":system_prompt}]
+    if kb_snippet:
+        messages.append({"role":"system","content":kb_snippet})
+    messages += history
+    messages.append({"role":"user","content":user})
+    try:
+        response = requests.post(
+            "http://localhost:11434/api/chat",
+            json={"model":"qwen3:8b","stream":False,"messages":messages,"temperature":0.85},
+            timeout=60
+        )
+        data_resp = response.json()
+        reply = data_resp.get("message", {}).get("content") or data_resp.get("response") or "I’m here — try rephrasing."
+    except Exception as e:
+        print("Ollama error:", e)
+        reply = "I’m having a small technical hiccup. Give me a second."
+    return str(reply).strip()
+
+# --- Categories
+with open("categories.json", "r", encoding="utf-8") as f:
+    categories = json.load(f)
+print("[BOT THOUGHTS] Categories loaded from categories.json")
+
+def format_subcategory(key):
+    return key.replace("_"," ").title()
+
+# --- Serve HTML
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+# --- Chat endpoint
+@app.route("/chat", methods=["GET","POST"])
+def chat():
+    data = request.get_json()
+    raw_user_msg = data.get("message", "").strip()
+
+    # Message normalize ---
+    # "pls reset my pwd" -> "please reset my password"
+    clean_msg = clean_slang(raw_user_msg)
+
+    # KB search after normalize ---
+    kb_answer = find_answer(clean_msg) # Now searches for "password", not "pwd"
+    
+    if kb_answer:
+        reply = call_ollama(clean_msg, history, system_prompt, kb_snippet=kb_answer)
+    else:
+        # If no KB match, Ollama gets the clean message which helps it understand better too
+        reply = call_ollama(clean_msg, history, system_prompt)
+    global history, user_history
+    subcats = None
+    reply = None
+    is_user_input = True  # Flag to distinguish real user input vs category/subcategory click
+
+    if request.method == "GET":
+        print("[BOT THOUGHTS] GET request received. Returning main categories.", flush=True)
+        return jsonify({
+            "bot": "Welcome! Please select a category to start:",
+            "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()]
+        })
+
+    # --- Handle POST
+    data = request.get_json(silent=True) or {}
+    user_msg = data.get("message", "").strip()
+    category_key = data.get("category")
+    subcategory_key = data.get("subcategory")
+
+    # --- Reset
+    if user_msg.lower() == "/reset":
+        history, user_history = [], []
+        print("[BOT THOUGHTS] Bot memory reset.", flush=True)
+        return jsonify({
+            "user": "",
+            "bot": "Bot memory reset.",
+            "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()],
+            "subcategories": None
+        })
+
+    # --- Main category click
+    if category_key and category_key in categories:
+        subcats = categories[category_key]["sub"]
+        if subcats:
+            reply = f"You selected **{categories[category_key]['name']}**. Please choose one:"
+            print(f"[BOT THOUGHTS] Main category '{category_key}' selected. Reply: {reply}", flush=True)
+            is_user_input = False  # Category click is not real user input
+            return jsonify({
+                "user": "",
+                "bot": reply,
+                "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()],
+                "subcategories": [{"key": k, "name": k.replace("_", " ").title()} for k in subcats.keys()]
+            })
+        else:
+            # If no subcategories, treat main category as message
+            user_msg = categories[category_key]["name"]
+
+    # --- Subcategory click
+    if subcategory_key:
+        kb_query = subcategory_key.replace("_", " ").title()
+        user_msg = kb_query
+        is_user_input = False
+        user_history.append(user_msg.lower())
+        if len(user_history) > 20:
+            user_history = user_history[-20:]
+        print(f"[BOT THOUGHTS] User message tracked (subcategory): {user_msg}", flush=True)
+
+        # --- Knowledge base lookup
+        kb_answer = find_answer(kb_query)
+        if kb_answer:
+            reply = kb_answer
+            print(f"[BOT THOUGHTS] KB answer found for subcategory '{subcategory_key}': {reply}", flush=True)
+        else:
+            # --- Predefined template from categories.json
+            sub_template = None
+            for cat in categories.values():
+                if subcategory_key in cat["sub"]:
+                    sub_template = cat["sub"][subcategory_key]
+                    break
+            if sub_template:
+                reply = sub_template
+                print(f"[BOT THOUGHTS] Using predefined template for subcategory '{subcategory_key}': {reply}", flush=True)
+            else:
+                # --- Ollama fallback
+                reply = call_ollama(kb_query, history, system_prompt)
+                print(f"[BOT THOUGHTS] Ollama replied: {reply}", flush=True)
+
+    # --- Fallback for any other user message
+    if not reply:
+        kb_answer = find_answer(user_msg)
+        reply = f"{random.choice(['Ah, got it!', 'Understood.', 'Noted.'])} {kb_answer}" if kb_answer else "Hmm… I’m not sure I understand. Could you clarify a bit?"
+        if kb_answer:
+            print(f"[BOT THOUGHTS] KB fallback used. Reply: {reply}", flush=True)
+
+    # --- Frustration injection
+    if is_user_input and detect_frustration(user_msg):
+        reply = f"{empathy_injection()} {reply}"
+        if "connect" not in reply.lower():
+            reply += " If you want, I can connect you to a human agent to help further."
+        print(f"[BOT THOUGHTS] Frustration detected. Modified reply: {reply}", flush=True)
+
+    # --- Update memory
+    if user_msg:
+        history.append({"role": "user", "content": user_msg})
+        history.append({"role": "assistant", "content": reply})
+        if len(history) > 20:
+            history = history[-20:]
+        print(f"[BOT THOUGHTS] Updated history. Current length: {len(history)}", flush=True)
+
+    # --- Log chat
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open("chat_logs.txt", "a", encoding="utf-8") as log:
+        log.write(f"[{timestamp}]\nUser: {user_msg}\nBot: {reply}\n\n")
+    print(f"[BOT THOUGHTS] Chat logged at {timestamp}", flush=True)
+
+    return jsonify({
+        "user": user_msg,
+        "bot": reply,
+        "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()] if not user_msg else None,
+        "subcategories": [{"key": k, "name": k.replace("_", " ").title()} for k in subcats.keys()] if subcats else None
+    })
+
+
+# --- Run
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

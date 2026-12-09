@@ -1,0 +1,28 @@
+[21:20:41] USER: agent
+[21:20:41] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:20:44] USER: /connect_agent
+[21:20:44] BOT: You are now connected to a live agent. Please state your inquiry.
+[21:34:44] BOT: You're back with Fleex! How can I help you today?
+[21:34:49] USER: agent
+[21:34:49] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:34:51] USER: /connect_agent
+[21:34:51] BOT: You are now connected to a live agent. Please state your inquiry.
+[21:37:18] BOT: You're back with Fleex! How can I help you today?
+[21:37:35] USER: agent
+[21:37:35] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:37:37] USER: /connect_agent
+[21:37:37] BOT: You are now connected to a live agent. Please state your inquiry.
+[21:37:44] USER: hello
+[21:41:53] BOT: You're back with Fleex! How can I help you today?
+[21:45:39] USER: agent
+[21:45:39] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:59:58] USER: /connect_agent
+[21:59:58] BOT: You are now connected to a live agent. Please state your inquiry.
+[22:00:03] USER: test
+[22:00:46] BOT: You're back with Fleex! How can I help you today?
+[22:00:56] USER: agent
+[22:00:56] BOT: I can connect you to a live agent. Would you like to proceed?
+[22:00:59] USER: /connect_agent
+[22:00:59] BOT: You are now connected to a live agent. Please state your inquiry.
+[22:01:30] FIKRI: hi
+[22:02:53] BOT: You're back with Fleex! How can I help you today?

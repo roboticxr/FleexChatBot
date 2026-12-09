@@ -1,0 +1,8 @@
+[21:15:48] USER: lupa pass
+[21:15:52] BOT: I'm having a technical hiccup!
+[21:16:06] USER: lupa password
+[21:16:06] BOT: User may reset their password in the login page by pressing on the Reset Password button below the login page and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset their password, user may call our technical line at 1-700-819-612
+[21:17:02] USER: agent
+[21:17:02] BOT: I can connect you to a live agent. Would you like to proceed?
+[21:17:30] USER: /connect_agent
+[21:17:30] BOT: You are now connected to a live agent. Please state your inquiry.

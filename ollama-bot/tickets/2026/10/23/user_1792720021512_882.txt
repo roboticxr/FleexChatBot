@@ -1,0 +1,14 @@
+[09:47:35] USER: bitch mana duit aku
+[09:47:52] BOT: I'm sorry you're frustrated. Could you clarify if this is about a parking payment, EV charging, or another service? I’ll need specific details to assist you.
+[09:48:36] FIKRI: WOI
+[09:48:47] USER: top up duit aku mana
+[09:48:52] BOT: I'm sorry you're frustrated. To check your top-up status, go to the compound page and search for your compound number. The status (e.g., "Closed") and transaction details will appear below the compound price. Let me know if you need further help.
+[09:48:54] AGENT: The agent has ended the chat session.
+[09:51:26] USER: bus mana bus
+[09:51:34] BOT: I'm sorry you're frustrated. Flexi Parking currently supports parking services and EV charging via QR code only. Bus services are not available. Let me know if you need help with parking or EV charging! 🚌⚡
+[09:52:35] BOT: To enter our supported Off-Street Parking or Gated Parking locations, user may scan the QR code near our terminal, use their payment cards or using our LPR function which automatically opens the gate on detection.
+
+Entry methods may differ depending on location - QR, LPR or Card
+
+For exit, use the same method as entry otherwise your card or plate number may be stuck inside!
+[09:52:49] BOT: The status stating "Not Paid" is a message to the user that the payment has not been made yet or the parking timer has expired. The status will change once payment is made, if the user is currently not parking, they may ignore the message/status.

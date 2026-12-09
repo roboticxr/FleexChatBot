@@ -1,0 +1,8 @@
+[22:15:48] USER: agent
+[22:15:48] BOT: I can connect you to a live agent. Would you like to proceed?
+[22:15:52] USER: /connect_agent
+[22:15:52] BOT: You are now connected to a live agent. Please state your inquiry.
+[22:15:58] USER: hi can you help ..forgot password
+[22:16:05] FIKRI: no cannot
+[22:16:06] FIKRI: u suck
+[22:16:09] AGENT: The agent has ended the chat session.

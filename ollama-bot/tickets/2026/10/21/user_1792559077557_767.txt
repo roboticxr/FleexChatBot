@@ -1,0 +1,5 @@
+[16:02:03] USER: hello
+[16:02:16] BOT: Hello! 🌟 How can I assist you today? Need help with parking services or EV charging via QR code? I'm here to guide you!
+[16:04:46] BOT: To pay for parking, user may navigate to the app's homepage and press on the P button on the middle of their screen. 
+
+Do ensure you are selecting the correct plate number and there is enough credit by checking the credit amount at the top of the app homepage to start payment!

@@ -1,0 +1,10 @@
+[10:01:15] USER: agent
+[10:01:15] BOT: I can connect you to a live agent. Would you like to proceed?
+[10:01:18] USER: /connect_agent
+[10:01:18] BOT: You are now connected to a live agent. Please state your inquiry.
+[10:01:19] USER: yo
+[10:01:35] NINA: gapo mung
+[10:02:11] USER: help me
+[10:02:13] USER: i hate this agent
+[10:02:16] USER: get me someone else
+[10:02:38] AGENT: The agent has ended the chat session.

@@ -1,0 +1,251 @@
+from flask import Flask, request, jsonify, render_template
+from flask_cors import CORS
+from datetime import datetime
+import os, requests, random, json
+import re
+
+app = Flask(__name__)
+CORS(app)
+
+# --- 1. Load Slang/Shortforms (Create a file named slang.json)
+# If the file doesn't exist yet, we'll use a default dictionary
+try:
+    with open("slang.json", "r", encoding="utf-8") as f:
+        slang_data = json.load(f)
+        # Check if it's the list format [{}, {}] and convert to dict
+        if isinstance(slang_data, list):
+            slang_map = {item["slang"]: item["normalized"] for item in slang_data}
+        else:
+            slang_map = slang_data
+except Exception as e:
+    print(f"Slang load error: {e}")
+    slang_map = {"pls": "please", "pwd": "password", "acc": "account"}
+
+def clean_slang(text):
+    if not text:
+        return ""
+    
+    # Remove punctuation so "bayar?" becomes "bayar"
+    clean_text = re.sub(r'[^\w\s]', '', text.lower())
+    words = clean_text.split()
+    
+    cleaned_result = []
+    
+    for w in words:
+        # We use 'slang_map' here to match the variable above
+        if w in slang_map:
+            cleaned_result.append(slang_map[w])
+        else:
+            log_unknown_word(w)
+            cleaned_result.append(w)
+            
+    return " ".join(cleaned_result)
+
+# --- System prompt
+with open("system.txt", "r", encoding="utf-8") as f:
+    system_prompt = f.read()
+
+# --- Knowledge base
+knowledge_base = []
+kb_folder = "knowledge"
+
+for filename in os.listdir(kb_folder):
+    file_path = os.path.join(kb_folder, filename)
+    if filename.endswith(".txt"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if "||" in line:
+                    q, a = line.strip().split("||")
+                    knowledge_base.append({"question": q.strip(), "answer": a.strip()})
+    elif filename.endswith(".json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, list):
+                knowledge_base.extend(data)
+
+# --- Synonyms for KB
+synonyms = {"pay":["payment","paid","paying"], "parking":["park","lot","bay"], "topup":["credit","balance","reload"]}
+
+def expand_words(words):
+    expanded = set(words)
+    for w in words:
+        if w in synonyms:
+            expanded.update(synonyms[w])
+    return expanded
+
+def find_answer(user_input, fuzzy_threshold=0.7):
+    user_input_clean = user_input.lower().replace("_", " ").strip()
+    
+    # Exact match
+    for entry in knowledge_base:
+        if entry["question"].lower().strip() == user_input_clean:
+            return entry["answer"]
+    
+    # Fuzzy match
+    user_words = expand_words(set(user_input_clean.split()))
+    best_score = 0
+    best_match = None
+    
+    for entry in knowledge_base:
+        q_words = expand_words(set(entry["question"].lower().split()))
+        score = len(user_words & q_words)
+        if score > best_score:
+            best_score = score
+            best_match = entry["answer"]
+    
+    if best_match and len(user_words) > 0:
+        overlap_ratio = best_score / len(user_words)
+        if overlap_ratio >= fuzzy_threshold:
+            return best_match
+    return None
+
+# --- Memory & Logs
+history = []
+user_history = []
+frustration_keywords = ["still not working", "frustrated", "angry", "upset", "problem again", "stuck"]
+
+def detect_frustration(user_input):
+    repetition_count = user_history.count(user_input.lower())
+    return repetition_count > 1 or any(k in user_input.lower() for k in frustration_keywords)
+
+def empathy_injection():
+    return random.choice(["I understand this can be frustrating.", "I'm sorry for the trouble.", "Thanks for your patience."])
+
+# --- Call Ollama
+def call_ollama(user, history, system_prompt, kb_snippet=None):
+    messages = [{"role":"system","content":system_prompt}]
+    if kb_snippet:
+        messages.append({"role":"system","content": f"Context from KB: {kb_snippet}"})
+    messages += history
+    messages.append({"role":"user","content":user})
+    try:
+        response = requests.post(
+            "http://localhost:11434/api/chat",
+            json={"model":"qwen3:8b","stream":False,"messages":messages,"temperature":0.8},
+            timeout=60
+        )
+        data_resp = response.json()
+        return data_resp.get("message", {}).get("content") or "I'm here to help."
+    except Exception as e:
+        return "I'm having a small technical hiccup."
+
+# --- Categories
+with open("categories.json", "r", encoding="utf-8") as f:
+    categories = json.load(f)
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+    
+def log_unknown_word(word):
+    """Logs unknown words. Useful for identifying new slang to add to JSON."""
+    if not word.isdigit() and len(word) > 2:  # Skip numbers and very short noise
+        file_path = "unknown_words.txt"
+        
+        # Read existing words to see if we should increment a counter
+        lines = []
+        if os.path.exists(file_path):
+            with open(file_path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+
+        # Simple logic: just append the word. 
+        # (Later you can run a script to count the most frequent ones)
+        with open(file_path, "a", encoding="utf-8") as f:
+            f.write(f"{word}\n")
+
+# --- 2. The Enhanced Clean Slang Function ---
+def clean_slang(text):
+    if not text:
+        return ""
+        
+    # Remove punctuation (like ?, !, .) so "bayar?" becomes "bayar"
+    # This ensures "bayar?" matches "bayar" in your slang.json
+    clean_text = re.sub(r'[^\w\s]', '', text.lower())
+    words = clean_text.split()
+    
+    cleaned_result = []
+    
+    for w in words:
+        if w in slang_map:
+            # Word found! Use the normalized version
+            cleaned_result.append(slang_map[w])
+        else:
+            # Word not found! Log it and keep the original
+            log_unknown_word(w)
+            cleaned_result.append(w)
+            
+    return " ".join(cleaned_result)
+
+@app.route("/chat", methods=["GET","POST"])
+def chat():
+    global history, user_history
+    
+    if request.method == "GET":
+        return jsonify({
+            "bot": "Welcome! Please select a category to start:",
+            "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()]
+        })
+
+    data = request.get_json(silent=True) or {}
+    raw_user_msg = data.get("message", "").strip()
+    category_key = data.get("category")
+    subcategory_key = data.get("subcategory")
+    
+    reply = None
+    subcats = None
+    is_user_input = True 
+
+    # 1. Normalize slang first
+    clean_msg = clean_slang(raw_user_msg)
+
+    # 2. Handle Reset
+    if clean_msg.lower() == "/reset":
+        history, user_history = [], []
+        return jsonify({"bot": "Memory reset.", "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()]})
+
+    # 3. Logic for Category Clicks
+    if category_key and category_key in categories:
+        subcats = categories[category_key]["sub"]
+        reply = f"You selected **{categories[category_key]['name']}**. Please choose one:"
+        return jsonify({
+            "bot": reply,
+            "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()],
+            "subcategories": [{"key": k, "name": k.replace("_", " ").title()} for k in subcats.keys()]
+        })
+
+    # 4. Logic for Subcategory Clicks OR Text input
+    # If subcategory was clicked, we use that as the query
+    if subcategory_key:
+        query = subcategory_key.replace("_", " ").title()
+        is_user_input = False
+    else:
+        query = clean_msg
+
+    # KB Search
+    kb_answer = find_answer(query)
+    
+    if kb_answer:
+        # If we found it in KB, let Ollama finalize the wording
+        reply = call_ollama(query, history, system_prompt, kb_snippet=kb_answer)
+    else:
+        # Fallback to general Ollama
+        reply = call_ollama(query, history, system_prompt)
+
+    # 5. Frustration & History
+    if is_user_input and detect_frustration(raw_user_msg):
+        reply = f"{empathy_injection()} {reply}"
+
+    if query:
+        user_history.append(query.lower())
+        history.append({"role": "user", "content": query})
+        history.append({"role": "assistant", "content": reply})
+        if len(history) > 20: history = history[-20:]
+
+    return jsonify({
+        "user": raw_user_msg,
+        "bot": reply,
+        "categories": [{"key": k, "name": v["name"]} for k, v in categories.items()] if not subcategory_key else None
+    })
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

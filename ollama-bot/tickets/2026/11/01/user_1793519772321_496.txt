@@ -1,0 +1,8 @@
+[15:59:22] USER: cara bayar parking
+[15:59:22] BOT: To pay for parking, user may navigate to the app's homepage and press on the P button on the middle of their screen. 
+
+Do ensure you are selecting the correct plate number and there is enough credit by checking the credit amount at the top of the app homepage to start payment!
+[16:01:02] USER: apa kaitan dbkk dengan flexi?
+[16:01:04] BOT: I'm here to help.
+[16:01:34] USER: reset password
+[16:01:34] BOT: User may reset their password in the login page by pressing on the Reset Password button below the login page and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset their password, user may call our technical line at 1-700-819-612

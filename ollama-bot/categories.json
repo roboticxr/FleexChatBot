@@ -1,0 +1,48 @@
+{
+  "on_street": {
+    "name": "On Street Parking",
+    "sub": {
+    "how_to_pay_parking": "",
+	  "how_to_change_location": "",
+	  "How_to_use_gps_Location_Function": "",
+	  "how_to_change_plate_number": ""
+    }
+  },
+  "off_street": {
+    "name": "Off Street Parking",
+    "sub": {
+      "how_to_enter_or_exit_gated_parking": "",
+      "exit_not_cleared_or_timer_is_running": "",
+      "season_pass_enquiry": "",
+      "what_is_off_street_parking": "",
+      "unable_to_exit_parking": ""
+    }
+  },
+  "how_to_use_ev_charging": {
+    "name": "EV Charging",
+    "sub": {
+      "how_to_start_and_stop_charging": ""
+    }
+  },
+  "account_issues": {
+    "name": "Account Enquiry",
+    "sub": {
+      "forgot_account": "",
+      "forgot_password": "",
+	    "update_account_info": ""
+    }
+  },
+  "Top up Transaction Enquiry": {
+    "name": "Top up Transaction Enquiry",
+    "sub": {
+      "compound_top_up": ""
+    }
+  },
+  "general": {
+    "name": "General Enquiry",
+    "sub": {
+      "not_paid_status": "",
+      "how_to_add_credit": ""
+    }
+  }
+}

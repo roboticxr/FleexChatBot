@@ -1,0 +1,14 @@
+[07:42:57] USER: agent
+[07:42:57] BOT: I can connect you to a live agent. Would you like to proceed?
+[07:43:00] USER: /connect_agent
+[07:43:00] BOT: You are now connected to a live agent. Please state your inquiry.
+[07:43:08] FIKRI: hi
+[07:45:48] AIMAN: test
+[07:48:05] AGENT: The agent has ended the chat session.
+[07:49:59] USER: agent
+[07:49:59] BOT: I can connect you to a live agent. Would you like to proceed?
+[07:50:02] USER: /connect_agent
+[07:50:02] BOT: You are now connected to a live agent. Please state your inquiry.
+[07:50:13] FIKRI: test
+[07:50:23] AIMAN: test
+[07:51:23] FIKRI: test

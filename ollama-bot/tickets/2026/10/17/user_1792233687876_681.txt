@@ -1,0 +1,19 @@
+[18:41:29] USER: agent
+[18:41:29] BOT: I can connect you to a live agent. Would you like to proceed?
+[18:41:32] USER: /connect_agent
+[18:41:32] BOT: You are now connected to a live agent. Please state your inquiry.
+[18:41:43] FIKRI: ggwp
+[18:41:50] FIKRI: hello
+[18:41:53] USER: hi
+[18:41:59] USER: hi
+[18:42:01] FIKRI: hi
+[18:42:16] BOT: You're back with Fleex! How can I help you today?
+[19:08:35] BOT: To automatically locate the correct parking location that the user is in, you may press on the rectangular button below the council logo and above the parking payment buttons. Once pressed, option of Map or GPS will  appear and user may choose GPS for automatic tracking or Map to manually choose their current location
+[19:08:42] USER: agent
+[19:08:42] BOT: I can connect you to a live agent. Would you like to proceed?
+[19:08:49] USER: /connect_agent
+[19:08:49] BOT: You are now connected to a live agent. Please state your inquiry.
+[19:09:13] USER: fun
+[19:09:21] USER: hi
+[19:09:26] FIKRI: hi
+[19:10:07] BOT: You're back with Fleex! How can I help you today?

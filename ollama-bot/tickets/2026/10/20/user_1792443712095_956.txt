@@ -1,0 +1,25 @@
+[05:02:06] USER: hi, how can i reset my password?
+[05:02:10] BOT: I'm having a technical hiccup!
+[05:02:23] USER: bagus2 kau ah
+[05:02:27] BOT: I'm having a technical hiccup!
+[05:02:39] USER: baaaaa awas kau sana ahh
+[05:02:43] BOT: I'm having a technical hiccup!
+[05:03:07] BOT: To pay for parking, user may navigate to the app's homepage and press on the P button on the middle of their screen. 
+
+Do ensure you are selecting the correct plate number and there is enough credit by checking the credit amount at the top of the app homepage to start payment!
+[05:03:26] USER: how can i reset my password
+[05:03:26] BOT: User may reset their password in the login page by pressing on the Reset Password button below the login page and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset their password, user may call our technical line at 1-700-819-612
+[05:07:39] BOT: START:
+1. Ensure there is a minimum of RM10 credit available in your account
+2. Scan QR code using the app on the charger to get started
+3. Plug cable in to start charging
+4. Timer will be shown in app
+
+STOP:
+1. Re-scan QR using the app on the charger to stop the charging
+2. Account credit will be automatically deducted
+3. Unplug cable
+4. Timer will be stopped in app
+
+CRITICAL: No buttons. No app stop.
+[05:17:54] BOT: I'm having a technical hiccup!

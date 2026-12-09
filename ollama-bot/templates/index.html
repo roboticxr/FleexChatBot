@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Flexi Parking Bot</title>
+  <style>
+    #chat {margin-top:10px;border:1px solid #ccc;padding:10px;width:400px;height:400px;overflow:auto;}
+    .button-container{margin-bottom:10px;}
+    button{margin:2px;}
+    #backBtn{display:none;margin-bottom:10px;}
+  </style>
+</head>
+<body>
+<h2>Flexi Parking Chat</h2>
+
+<button id="backBtn" onclick="goBack()">⬅ Back</button>
+<div class="button-container" id="categoryButtons"></div>
+
+<input id="msg" type="text" placeholder="Type your message" style="width:300px">
+<button type="button" onclick="sendMsg()">Send</button>
+
+<div id="chat"></div>
+
+<script>
+let currentCategory = null;
+let currentSubcategory = null;
+let categoriesMap = {}; // key → name mapping
+let keysOrder = ["on_street","off_street","what_is_off_street","account_issues","general"];
+
+// ===========================
+// INITIAL LOAD
+// ===========================
+async function loadCategories() {
+    try {
+        const res = await fetch("/chat");
+        const data = await res.json();
+
+        // categoriesMap: key -> name
+        categoriesMap = {};
+        data.categories.forEach(c => {
+            categoriesMap[c.key] = c.name;
+        });
+
+        // render buttons
+        renderCategoryButtons(data.categories); // data.categories is already array of {key,name}
+        appendBot(data.bot);
+        document.getElementById("backBtn").style.display = "none";
+    } catch(err) {
+        appendBot("Error loading categories.");
+        console.error(err);
+    }
+}
+
+// ===========================
+// RENDER CATEGORY BUTTONS
+// ===========================
+function renderCategoryButtons(items, isSubcategory = false) {
+    const container = document.getElementById("categoryButtons");
+    container.innerHTML = "";
+
+    items.forEach(item => {
+        const btn = document.createElement("button");
+
+        if (isSubcategory) {
+            // item is string
+            const displayName = item.replace(/_/g," ").replace(/\b\w/g,l=>l.toUpperCase());
+            btn.innerText = displayName;
+            btn.onclick = () => selectSubcategory(item);
+        } else {
+            // item is object {key, name}
+            btn.innerText = item.name;   // ✅ use .name here
+            btn.onclick = () => selectCategory(item.key);
+        }
+
+        container.appendChild(btn);
+    });
+}
+
+// ===========================
+// SELECT CATEGORY
+// ===========================
+async function selectCategory(catKey) {
+    currentCategory = catKey;
+    currentSubcategory = null;
+    appendUser(categoriesMap[catKey]);
+    showTyping();
+
+    try {
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({category: catKey})
+        });
+        const data = await res.json();
+        replaceTyping(data.bot);
+
+        if (data.subcategories && data.subcategories.length > 0) {
+            renderCategoryButtons(data.subcategories, true); // array of strings
+            document.getElementById("backBtn").style.display = "inline-block";
+        } else {
+             renderCategoryButtons(Object.keys(categoriesMap).map(k => ({key: k, name: categoriesMap[k]})));
+             document.getElementById("backBtn").style.display = "none";
+}
+    } catch(err) {
+        replaceTyping("Error fetching subcategories.");
+        console.error(err);
+    }
+}
+
+// ===========================
+// SELECT SUBCATEGORY
+// ===========================
+async function selectSubcategory(subKey) {
+    currentSubcategory = subKey;
+    appendUser(subKey.replace(/_/g," ").replace(/\b\w/g,l=>l.toUpperCase()));
+    showTyping();
+
+    try {
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({subcategory: subKey})
+        });
+        const data = await res.json();
+        replaceTyping(data.bot);
+    } catch(err) {
+        replaceTyping("Error fetching subcategory response.");
+        console.error(err);
+    }
+}
+
+// ===========================
+// BACK BUTTON
+// ===========================
+function goBack() {
+    currentCategory = null;
+    currentSubcategory = null;
+    renderCategoryButtons(keysOrder.map(k => ({key: k, name: categoriesMap[k]})));
+    document.getElementById("backBtn").style.display = "none";
+}
+
+// ===========================
+// SEND FREE-TEXT MESSAGE
+// ===========================
+async function sendMsg() {
+    const input = document.getElementById("msg");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    appendUser(msg);
+    showTyping();
+    input.value = "";
+
+    try {
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({message: msg})
+        });
+        const data = await res.json();
+        replaceTyping(data.bot);
+    } catch(err) {
+        replaceTyping("Error sending message.");
+        console.error(err);
+    }
+}
+
+// ===========================
+// CHAT UI HELPERS
+// ===========================
+function appendUser(text){const chatDiv=document.getElementById("chat");chatDiv.innerHTML+="<b>You:</b> "+text+"<br>";chatDiv.scrollTop=chatDiv.scrollHeight;}
+function appendBot(text){const chatDiv=document.getElementById("chat");chatDiv.innerHTML+="<b>Bot:</b> "+text+"<br>";chatDiv.scrollTop=chatDiv.scrollHeight;}
+function showTyping(){const chatDiv=document.getElementById("chat");chatDiv.innerHTML+="<b>Bot:</b> <span id='typing'>typing...</span><br>";chatDiv.scrollTop=chatDiv.scrollHeight;}
+function replaceTyping(text){const typing=document.getElementById("typing");if(typing){typing.innerHTML=text;typing.removeAttribute("id");}}
+
+// ===========================
+// AUTO LOAD
+// ===========================
+window.onload = loadCategories;
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[19:21:31] USER: hai
+[19:21:35] USER: nak refund
+[19:21:44] BOT: Hello! 😊 How can I assist you today with Flexi Parking services?
+[19:21:51] BOT: Maaf, kami tidak menyokong pembatalan atau pengembalian kredit ke akaun bank/eWallet. Kredit boleh dialihkan ke akaun Flexi Parking, Sabah Smart Parking, atau Smart Selangor Parking lain. Kredit tetap sah untuk tempahan parking dan bayaran kompaun di semua negeri dan daerah yang disokong.
+[19:22:07] USER: nak refund
+[19:22:13] BOT: Maaf, kami tidak menyokong pembatalan atau pengembalian kredit ke akaun bank/eWallet. Kredit boleh dialihkan ke akaun Flexi Parking, Sabah Smart Parking, atau Smart Selangor Parking lain. Kredit tetap sah untuk tempahan parking dan bayaran kompaun di semua negeri dan daerah yang disokong. 😊
+[19:22:23] USER: salah bayar
+[19:22:29] BOT: Sila semak nombor plat dan kredit di bahagian atas skrin app. Jika masih terdapat kesalahan, sila hubungi sokongan untuk bantuan. 😊
+[19:23:13] USER: nak batal saman
+[19:23:20] BOT: Maaf, kami tidak menyokong pembatalan atau pengembalian kredit ke akaun bank/eWallet. Kredit boleh dialihkan ke akaun Flexi Parking, Sabah Smart Parking, atau Smart Selangor Parking lain. Kredit tetap sah untuk tempahan parking dan bayaran kompaun di semua negeri dan daerah yang disokong. 😊

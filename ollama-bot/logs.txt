@@ -1,0 +1,61 @@
+User: how do i pay for parking
+Bot: To process your payment, I'll need to verify your parking session and payment status. Please confirm:  
+1. Are you currently parked with an active session?  
+2. Have you already attempted to pay?  
+
+This will help me check your payment status or guide you through the correct steps.
+
+User: how do i reset password
+Bot: Sorry, I didn't get that.
+
+User: how do i reset my password
+Bot: Sorry, I didn't get that.
+
+User: how to reset password
+Bot: Sorry, I didn't get that.
+
+User: how to pay dbkl compound?
+Bot: Sorry, I didn't get that.
+
+User: how do i reset password
+Bot: Sorry, I didn't get that.
+
+User: how to pay dbkl compound
+Bot: Sorry, I didn't get that.
+
+User: how do i pay for parking
+Bot: Sorry, I didn't get that.
+
+User: how do i add credit
+Bot: Sorry, I didn't get that.
+
+User: why no einvoice
+Bot: Sorry, I didn't get that.
+
+User: how do i reset password
+Bot: Issues regarding User unable to reset their password happens due to their E-mail is not verified in the system
+
+User: how to reset password
+Bot: Issues regarding User unable to reset their password happens due to their E-mail is not verified in the system
+
+User: how do i reset password
+Bot: Issues regarding User unable to reset their password happens due to their E-mail is not verified in the system
+
+User: how do i reset my password
+Bot: User may reset their password in the login page by pressing on the Reset Password button below and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset, user may call our live agents at 1-700-819-612
+
+User (general): hello
+Bot: Sorry, I didn't get that.
+
+User: how do i reset password
+Bot: User may reset their password in the login page by pressing on the Reset Password button below and user will be required to enter their registered e-mail address and their last 4 digit IC Number. If user is unable to reset, user may call our live agents at 1-700-819-612
+
+User: dbkl compound 
+Bot: Hi, Compound payment from JomPay will take 14 working days to be reflected on the system after an update from the council side. You may contact the council directly for checking regarding your payment.
+
+User: how do i pay dbkl compound 
+Bot: Hi, Compound payment from JomPay will take 14 working days to be reflected on the system after an update from the council side. You may contact the council directly for checking regarding your payment.
+
+User: how do i pay dbkl compound 
+Bot: Hi, Compound payment from JomPay will take 14 working days to be reflected on the system after an update from the council side. You may contact the council directly for checking regarding your payment.
+

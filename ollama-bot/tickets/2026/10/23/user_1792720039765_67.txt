@@ -1,0 +1,43 @@
+[09:47:29] BOT: The status stating "Not Paid" is a message to the user that the payment has not been made yet or the parking timer has expired. The status will change once payment is made, if the user is currently not parking, they may ignore the message/status.
+[09:47:35] USER: tak paham
+[09:47:40] USER: not paid
+[09:47:40] BOT: The status stating "Not Paid" is a message to the user that the payment has not been made yet or the parking timer has expired. The status will change once payment is made, if the user is currently not parking, they may ignore the message/status.
+[09:47:58] USER: missing credit
+[09:47:58] BOT: I see. Let me clarify:  
+The "Not Paid" status means your session hasn’t been settled. If you’re still parked, ensure payment is processed via the app/QR. If it’s a past session, ignore it. Need help confirming payment status? 🚗
+[09:48:04] BOT: The credit cannot be refunded to bank accounts or eWallets. Check if it was transferred to another Flexi Parking account. If the issue persists, contact support for assistance. For EV charging, use the QR code to start/stop.
+[09:48:14] USER: agent
+[09:48:14] BOT: I can connect you to a live agent. Would you like to proceed?
+[09:48:30] BOT: START:
+1. Ensure there is a minimum of RM10 credit available in your account
+2. Scan QR code using the app on the charger to get started
+3. Plug cable in to start charging
+4. Timer will be shown in app
+
+STOP:
+1. Re-scan QR using the app on the charger to stop the charging
+2. Account credit will be automatically deducted
+3. Unplug cable
+4. Timer will be stopped in app
+[09:48:53] BOT: To add credit, user may navigate to our app's homepage and click on the "Credit" button on the top of the app screen. From here, user may select an amount they wish to add and select on how they would like to pay the credit.
+
+For those confused by online banking method(I do!), we have prepared 7-Eleven for payments using cash! Just choose 7-Eleven as your method and let the staff near the counter scan the barcode given in the app.
+[09:49:05] USER: agent
+[09:49:05] BOT: I can connect you to a live agent. Would you like to proceed?
+[09:49:07] USER: /connect_agent
+[09:49:07] BOT: You are now connected to a live agent. Please state your inquiry.
+[09:49:12] FIKRI: yes hello
+[09:50:00] USER: Im 89 year old who want to use credit card only & bring it to the grave...I don't want use online banking it's a scam
+[09:51:07] USER: im old lady I have a lot of money people will scam me
+[09:51:14] FIKRI: I DONT CARE
+[09:51:18] AGENT: The agent has ended the chat session.
+[09:51:59] USER: 😂😂😂😂😂
+[09:52:04] BOT: Taking a moment to think? No problem! 🌟 When you're ready, just let me know how I can assist. Whether it's about parking, charging, or anything else—here to help!
+[09:52:08] USER: nak naik bas
+[09:52:12] USER: how
+[09:52:12] BOT: To pay for parking, user may navigate to the app's homepage and press on the P button on the middle of their screen. 
+
+Do ensure you are selecting the correct plate number and there is enough credit by checking the credit amount at the top of the app homepage to start payment!
+[09:52:15] BOT: Bus services aren't supported through Flexi Parking. We currently offer parking services and EV charging via QR code. Would you like assistance with either? 🚌🚫
+[10:01:23] NINA: naik la bot
+[10:01:29] AGENT: The agent has ended the chat session.

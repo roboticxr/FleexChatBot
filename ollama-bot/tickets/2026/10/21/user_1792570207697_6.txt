@@ -1,0 +1,9 @@
+[16:10:09] BOT: Topup or Transactions made through the compound page will be automatically deducted to pay the user's selected compound. 
+
+User may re-check their transaction if it is successful by typing the compound number in the search box in the compound page. Compound status will be stated below the compound price 
+
+Example :
+$ 10.00
+Closed < compound status
+[16:10:40] USER: i top up but amount is missing from profile
+[16:10:54] BOT: Check your compound status by entering the compound number in the search box. If the status shows "Closed," the transaction is processed, but the amount may not immediately reflect in your profile. Contact support for further assistance.
